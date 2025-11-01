@@ -1,4 +1,4 @@
-def print_log(s, is_printed=False) -> None:
+def print_log(s:str, is_printed=False) -> None:
     """
         Conditionally prints a message, typically used for debug logs.
 
@@ -49,13 +49,6 @@ def clone_iterable(it):
 class ShrinkTypeConflictError(Exception):
     """
     Exception raised when a merge operation encounters an unsolvable type conflict.
-
-    Attributes
-    ----------
-    message : str
-        Explanation of the error.
-    source_key : str
-        Optional path of the key in the JSON structure where the conflict occurred.
     """
     def __init__(self, message):
         super().__init__(message)

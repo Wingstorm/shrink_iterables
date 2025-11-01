@@ -1,27 +1,5 @@
-import pytest
-
 from tools import ShrinkTypeConflictError
 from shrink_iterables import shrink_dicts, shrink_lists
-
-
-def test__shrink_lists__lists_of_lists():
-    assert shrink_lists([[True, False], [False]], [[False, True]]) == [[True]]
-
-
-def test__shrink_lists__list_of_lists_of_dict():
-    left = [
-        [{"in_both": 1, "in_both_list": [True]}],
-        [{"in_both": 5, "in_both_list_of_dict": [{"in_left": 4, "in_both": True}]}]
-    ]
-    right = [
-        [{"in_both": 4, "only_right": None, "in_both_list": [True, False]}],
-        [{"in_both": 7, "only_right": "a", "in_both_list_of_dict": [{"in_right": [8.5], "in_both": False}]}]
-    ]
-
-    expected_list = [[{'only_right': 'a', 'in_both': 1, 'in_both_list': [True],
-                       'in_both_list_of_dict': [{'in_both': True, 'in_left': 4, 'in_right': [8.5]}]}]]
-
-    assert shrink_lists(left, right) == expected_list
 
 
 def test__shrink_dict__simple_dicts():
@@ -93,14 +71,44 @@ def test__shrink_dict__complex_dicts():
 
     assert shrink_dicts(left, right) == expected_dict
 
-def test__shrink_dict__type_conflict():
+
+def test__shrink_dict__raise_type_conflict():
     left = {"a": 1, "b": {"x": [1]}, "d": 1.0}
     right = {"a": 5,"b": {"x": [True, False], "y": True}, "c": None, "d": 1}
 
     was_raised = False
     try:
         shrink_dicts(left, right)
-    except ShrinkTypeConflictError as e:
+    except ShrinkTypeConflictError:
         was_raised = True
 
     assert was_raised
+
+
+def test__shrink_dict__type_conflict():
+    left = {"a": 1, "b":[1.0], "c":{"d":1}}
+    right = {"a": 1.0, "b":[1], "c":{"d":1.0}}
+
+    expected_dict = {"a": 33.33, "b":[33.33], "c":{"d":33.33}}
+
+    assert shrink_dicts(left, right) == expected_dict
+
+
+def test__shrink_lists__lists_of_lists():
+    assert shrink_lists([[True, False], [False]], [[False, True]]) == [[True]]
+
+
+def test__shrink_lists__list_of_lists_of_dict():
+    left = [
+        [{"in_both": 1, "in_both_list": [True]}],
+        [{"in_both": 5, "in_both_list_of_dict": [{"in_left": 4, "in_both": True}]}]
+    ]
+    right = [
+        [{"in_both": 4, "only_right": None, "in_both_list": [True, False]}],
+        [{"in_both": 7, "only_right": "a", "in_both_list_of_dict": [{"in_right": [8.5], "in_both": False}]}]
+    ]
+
+    expected_list = [[{'only_right': 'a', 'in_both': 1, 'in_both_list': [True],
+                       'in_both_list_of_dict': [{'in_both': True, 'in_left': 4, 'in_right': [8.5]}]}]]
+
+    assert shrink_lists(left, right) == expected_list
